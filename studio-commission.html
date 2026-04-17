@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AURUM STUDIO — 動效製作接案</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Josefin+Sans:wght@300;400;600&family=Noto+Serif+TC:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #E8C96A;
+    --gold-dim: #7A6230;
+    --black: #080808;
+    --surface: #111111;
+    --surface2: #181818;
+    --surface3: #1F1F1F;
+    --text: #F0EAD6;
+    --text-dim: #9A8E72;
+    --text-muted: #4A4438;
+    --border: rgba(201,168,76,0.2);
+    --border-bright: rgba(201,168,76,0.5);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--text);
+    font-family: 'Josefin Sans', sans-serif;
+    font-weight: 300;
+    letter-spacing: 0.04em;
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.35;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.4rem 5vw;
+    border-bottom: 0.5px solid var(--border);
+    background: rgba(8,8,8,0.88);
+    backdrop-filter: blur(12px);
+  }
+  .nav-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.3rem;
+    font-weight: 300;
+    letter-spacing: 0.25em;
+    color: var(--gold);
+    text-transform: uppercase;
+  }
+  .nav-links { display: flex; gap: 2.5rem; }
+  .nav-links a {
+    font-size: 0.7rem;
+    font-weight: 400;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+  .nav-links a:hover { color: var(--gold); }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 8rem 5vw 6rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-ornament {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: min(600px, 90vw);
+    height: min(600px, 90vw);
+    border: 0.5px solid rgba(201,168,76,0.07);
+    border-radius: 50%;
+    animation: rotate 40s linear infinite;
+  }
+  .hero-ornament::before {
+    content: '';
+    position: absolute;
+    inset: 30px;
+    border: 0.5px solid rgba(201,168,76,0.1);
+    border-radius: 50%;
+    animation: rotate 25s linear infinite reverse;
+  }
+  @keyframes rotate { to { transform: translate(-50%, -50%) rotate(360deg); } }
+  .hero-eyebrow {
+    font-size: 0.68rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1.8rem;
+    animation: fadeUp 1s ease 0.2s both;
+  }
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(3rem, 10vw, 7rem);
+    font-weight: 300;
+    line-height: 0.95;
+    letter-spacing: 0.05em;
+    color: var(--text);
+    margin-bottom: 1rem;
+    animation: fadeUp 1s ease 0.4s both;
+  }
+  .hero-title em {
+    font-style: italic;
+    color: var(--gold);
+  }
+  .hero-subtitle {
+    font-family: 'Noto Serif TC', serif;
+    font-size: clamp(0.8rem, 1.5vw, 1rem);
+    font-weight: 300;
+    color: var(--text-dim);
+    letter-spacing: 0.12em;
+    margin-bottom: 3.5rem;
+    animation: fadeUp 1s ease 0.6s both;
+  }
+  .hero-cta {
+    display: inline-block;
+    padding: 0.9rem 2.8rem;
+    border: 0.5px solid var(--gold);
+    color: var(--gold);
+    font-size: 0.72rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: all 0.4s;
+    animation: fadeUp 1s ease 0.8s both;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-cta::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--gold);
+    transform: translateX(-100%);
+    transition: transform 0.4s ease;
+  }
+  .hero-cta:hover::before { transform: translateX(0); }
+  .hero-cta span { position: relative; z-index: 1; }
+  .hero-cta:hover span { color: var(--black); }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── SECTION BASE ── */
+  section { padding: 7rem 5vw; position: relative; z-index: 1; }
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    margin-bottom: 4rem;
+  }
+  .section-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.75rem;
+    color: var(--gold-dim);
+    letter-spacing: 0.2em;
+  }
+  .section-line { flex: 1; height: 0.5px; background: var(--border); }
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2rem, 4vw, 2.8rem);
+    font-weight: 300;
+    letter-spacing: 0.08em;
+  }
+  .section-title em { color: var(--gold); font-style: italic; }
+
+  /* ── ABOUT ── */
+  #about { background: var(--surface); }
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1px 1fr;
+    gap: 0;
+    max-width: 1000px;
+  }
+  .about-divider { background: var(--border); }
+  .about-col { padding: 0 3rem; }
+  .about-col:first-child { padding-left: 0; }
+  .about-col:last-child { padding-right: 0; }
+  .about-col h3 {
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1.8rem;
+    padding-bottom: 0.8rem;
+    border-bottom: 0.5px solid var(--border);
+  }
+  .role-list { list-style: none; display: flex; flex-direction: column; gap: 1rem; }
+  .role-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.8rem;
+    font-family: 'Noto Serif TC', serif;
+    font-size: 0.88rem;
+    color: var(--text-dim);
+    line-height: 1.6;
+  }
+  .role-list li::before {
+    content: '◆';
+    font-size: 0.45rem;
+    color: var(--gold);
+    flex-shrink: 0;
+    margin-top: 0.5rem;
+  }
+
+  /* ── PROCESS ── */
+  #process { background: var(--black); }
+  .process-steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 0;
+    border: 0.5px solid var(--border);
+    max-width: 1100px;
+  }
+  .step {
+    padding: 2.5rem 2rem;
+    border-right: 0.5px solid var(--border);
+    position: relative;
+    transition: background 0.3s;
+  }
+  .step:last-child { border-right: none; }
+  .step:hover { background: rgba(201,168,76,0.03); }
+  .step-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.5rem;
+    font-weight: 300;
+    color: rgba(201,168,76,0.15);
+    line-height: 1;
+    margin-bottom: 1rem;
+  }
+  .step-title {
+    font-size: 0.7rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 0.8rem;
+  }
+  .step-desc {
+    font-family: 'Noto Serif TC', serif;
+    font-size: 0.82rem;
+    color: var(--text-dim);
+    line-height: 1.7;
+  }
+  .process-note {
+    margin-top: 1.5rem;
+    padding: 1.2rem 1.8rem;
+    border-left: 2px solid var(--gold-dim);
+    background: rgba(201,168,76,0.04);
+    max-width: 1100px;
+  }
+  .process-note p {
+    font-family: 'Noto Serif TC', serif;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    line-height: 1.7;
+  }
+  .process-note p strong { color: var(--text-dim); font-weight: 400; }
+
+  /* ── PRICING ── */
+  #pricing { background: var(--surface); }
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    max-width: 1100px;
+    border: 0.5px solid var(--border);
+  }
+  .price-card {
+    background: var(--surface2);
+    padding: 2.5rem 2rem;
+    position: relative;
+    transition: background 0.3s;
+  }
+  .price-card:hover { background: var(--surface3); }
+  .price-card.featured { background: rgba(201,168,76,0.06); }
+  .price-badge {
+    position: absolute;
+    top: 1.2rem; right: 1.2rem;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    border: 0.5px solid var(--gold-dim);
+    padding: 0.2rem 0.6rem;
+  }
+  .price-type {
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 0.6rem;
+  }
+  .price-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.5rem;
+    font-weight: 300;
+    color: var(--text);
+    margin-bottom: 1.2rem;
+  }
+  .price-amount {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2rem;
+    font-weight: 300;
+    color: var(--gold);
+    margin-bottom: 0.3rem;
+  }
+  .price-unit {
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    letter-spacing: 0.1em;
+    margin-bottom: 1.5rem;
+  }
+  .price-features { list-style: none; display: flex; flex-direction: column; gap: 0.7rem; }
+  .price-features li {
+    font-family: 'Noto Serif TC', serif;
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .price-features li::before {
+    content: '';
+    width: 16px; height: 0.5px;
+    background: var(--gold-dim);
+    flex-shrink: 0;
+  }
+  .pricing-note {
+    margin-top: 1.5rem;
+    font-family: 'Noto Serif TC', serif;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    max-width: 1100px;
+    line-height: 1.7;
+  }
+
+  /* ── FORM ── */
+  #commission { background: var(--black); }
+  .form-layout {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 5rem;
+    max-width: 1100px;
+    align-items: start;
+  }
+  .form-info h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.5rem;
+    font-weight: 300;
+    margin-bottom: 1.2rem;
+    color: var(--text);
+  }
+  .form-info p {
+    font-family: 'Noto Serif TC', serif;
+    font-size: 0.85rem;
+    color: var(--text-dim);
+    line-height: 1.8;
+    margin-bottom: 2.5rem;
+  }
+  .contact-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    margin-bottom: 1.2rem;
+  }
+  .contact-label {
+    font-size: 0.62rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .contact-value {
+    font-family: 'Noto Serif TC', serif;
+    font-size: 0.88rem;
+    color: var(--gold);
+  }
+
+  /* Form Styles */
+  .commission-form { display: flex; flex-direction: column; gap: 0; }
+  .field-group {
+    position: relative;
+    border-bottom: 0.5px solid var(--border);
+    padding: 1.4rem 0 0.4rem;
+    transition: border-color 0.3s;
+  }
+  .field-group:first-child { border-top: 0.5px solid var(--border); }
+  .field-group:focus-within { border-bottom-color: var(--gold-dim); }
+  .field-label {
+    font-size: 0.62rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 0.5rem;
+    display: block;
+    transition: color 0.3s;
+  }
+  .field-group:focus-within .field-label { color: var(--gold); }
+  .field-input {
+    width: 100%;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-family: 'Noto Serif TC', serif;
+    font-size: 0.92rem;
+    font-weight: 300;
+    padding: 0.3rem 0 0.8rem;
+    resize: none;
+  }
+  .field-input::placeholder { color: var(--text-muted); }
+  .field-input option { background: var(--surface2); color: var(--text); }
+
+  /* date row */
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 3rem; }
+  .field-row .field-group { border-top: none; }
+  .field-row .field-group:nth-child(2) { border-left: none; }
+  .field-row .field-group:first-child { border-top: 0.5px solid var(--border); }
+  .field-row .field-group:last-child  { border-top: 0.5px solid var(--border); }
+
+  /* Toggle */
+  .toggle-group {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.4rem 0 1.4rem;
+    border-bottom: 0.5px solid var(--border);
+  }
+  .toggle-info { display: flex; flex-direction: column; gap: 0.3rem; }
+  .toggle-title {
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+  .toggle-desc {
+    font-family: 'Noto Serif TC', serif;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+  .toggle-switch {
+    position: relative;
+    width: 48px; height: 24px;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+  .toggle-switch input { display: none; }
+  .toggle-track {
+    position: absolute;
+    inset: 0;
+    background: var(--surface3);
+    border: 0.5px solid var(--border);
+    border-radius: 12px;
+    transition: all 0.3s;
+  }
+  .toggle-thumb {
+    position: absolute;
+    top: 3px; left: 3px;
+    width: 16px; height: 16px;
+    background: var(--text-muted);
+    border-radius: 50%;
+    transition: all 0.3s;
+  }
+  .toggle-switch input:checked ~ .toggle-track {
+    background: rgba(201,168,76,0.15);
+    border-color: var(--gold-dim);
+  }
+  .toggle-switch input:checked ~ .toggle-thumb {
+    transform: translateX(24px);
+    background: var(--gold);
+  }
+  .rush-warning {
+    display: none;
+    font-family: 'Noto Serif TC', serif;
+    font-size: 0.78rem;
+    color: var(--gold-dim);
+    padding: 0.8rem 0;
+    border-bottom: 0.5px solid var(--border);
+  }
+  .rush-warning.visible { display: block; }
+
+  .submit-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 2.5rem;
+    gap: 1rem;
+  }
+  .submit-note {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    font-family: 'Noto Serif TC', serif;
+    line-height: 1.6;
+    max-width: 240px;
+  }
+  .submit-btn {
+    position: relative;
+    padding: 1rem 3rem;
+    background: transparent;
+    border: 0.5px solid var(--gold);
+    color: var(--gold);
+    font-family: 'Josefin Sans', sans-serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    cursor: pointer;
+    overflow: hidden;
+    transition: all 0.4s;
+    flex-shrink: 0;
+  }
+  .submit-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--gold);
+    transform: translateX(-101%);
+    transition: transform 0.4s ease;
+  }
+  .submit-btn:hover::before { transform: translateX(0); }
+  .submit-btn span { position: relative; z-index: 1; }
+  .submit-btn:hover span { color: var(--black); }
+
+  /* Success state */
+  .form-success {
+    display: none;
+    padding: 3rem 2rem;
+    text-align: center;
+    border: 0.5px solid var(--border);
+    background: rgba(201,168,76,0.04);
+  }
+  .form-success.visible { display: block; }
+  .form-success h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.8rem;
+    font-weight: 300;
+    color: var(--gold);
+    margin-bottom: 0.8rem;
+  }
+  .form-success p {
+    font-family: 'Noto Serif TC', serif;
+    font-size: 0.88rem;
+    color: var(--text-dim);
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 0.5px solid var(--border);
+    padding: 3rem 5vw;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    z-index: 1;
+  }
+  .footer-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem;
+    letter-spacing: 0.25em;
+    color: var(--gold-dim);
+  }
+  .footer-note {
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    color: var(--text-muted);
+  }
+
+  /* ── DECO LINE ── */
+  .deco-line {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    max-width: 1100px;
+  }
+  .deco-line::before, .deco-line::after {
+    content: '';
+    flex: 1;
+    height: 0.5px;
+    background: linear-gradient(to right, transparent, var(--border));
+  }
+  .deco-line::after { background: linear-gradient(to left, transparent, var(--border)); }
+  .deco-diamond {
+    width: 6px; height: 6px;
+    background: var(--gold-dim);
+    transform: rotate(45deg);
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    .about-grid { grid-template-columns: 1fr; }
+    .about-divider { display: none; }
+    .about-col { padding: 0 0 2rem; }
+    .form-layout { grid-template-columns: 1fr; gap: 3rem; }
+    .field-row { grid-template-columns: 1fr; }
+    .process-steps { grid-template-columns: 1fr 1fr; }
+    .nav-links { display: none; }
+    .submit-row { flex-direction: column; align-items: flex-start; }
+  }
+  @media (max-width: 480px) {
+    .process-steps { grid-template-columns: 1fr; }
+    .step { border-right: none; border-bottom: 0.5px solid var(--border); }
+  }
+
+  /* scroll fade-in */
+  .reveal {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.in { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Aurum Studio</div>
+  <div class="nav-links">
+    <a href="#about">工作室</a>
+    <a href="#process">委託流程</a>
+    <a href="#pricing">參考定價</a>
+    <a href="#commission">提出委託</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-ornament"></div>
+  <p class="hero-eyebrow">Motion Design ✦ Creative Direction</p>
+  <h1 class="hero-title">
+    Craft in<br><em>Motion</em>
+  </h1>
+  <p class="hero-subtitle">動效製作・風格設計・專案統籌</p>
+  <a href="#commission" class="hero-cta"><span>提出委託需求 →</span></a>
+</div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-header reveal">
+    <span class="section-num">01</span>
+    <div class="section-line"></div>
+    <h2 class="section-title">工作室 <em>簡介</em></h2>
+  </div>
+
+  <div class="about-grid reveal">
+    <div class="about-col">
+      <h3>創辦人核心職務</h3>
+      <ul class="role-list">
+        <li>創意總監，整體演出與風格設計統籌</li>
+        <li>動效製作總負責，含節奏設計與特效執行</li>
+        <li>客戶需求洽談與全程專案溝通</li>
+        <li>最終品質控管與成品交付確認</li>
+      </ul>
+    </div>
+    <div class="about-divider"></div>
+    <div class="about-col">
+      <h3>外包合作項目</h3>
+      <ul class="role-list">
+        <li>視覺素材繪製，包含角色立繪、主視覺等</li>
+        <li>音效與聲音設計製作</li>
+        <li>外包分潤以專案總報價之比例計算，依專案內容與複雜度另行協議</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section id="process">
+  <div class="section-header reveal">
+    <span class="section-num">02</span>
+    <div class="section-line"></div>
+    <h2 class="section-title">委託 <em>流程</em></h2>
+  </div>
+
+  <div class="process-steps reveal">
+    <div class="step">
+      <div class="step-num">01</div>
+      <div class="step-title">提出需求</div>
+      <p class="step-desc">提供預算、格式、預期工期與參考素材，讓我們了解您的委託方向。</p>
+    </div>
+    <div class="step">
+      <div class="step-num">02</div>
+      <div class="step-title">需求討論</div>
+      <p class="step-desc">雙方進行細節確認，確保製作方向與期望一致，達成共識。</p>
+    </div>
+    <div class="step">
+      <div class="step-num">03</div>
+      <div class="step-title">合約與訂金</div>
+      <p class="step-desc">確認合作後擬定合約，請於 10 天內支付訂金 50% 以啟動製作。</p>
+    </div>
+    <div class="step">
+      <div class="step-num">04</div>
+      <div class="step-title">草稿確認</div>
+      <p class="step-desc">提交初稿供客戶審閱，收集修改意見。五天內未回覆視為無修改。</p>
+    </div>
+    <div class="step">
+      <div class="step-num">05</div>
+      <div class="step-title">尾款支付</div>
+      <p class="step-desc">草稿確認後 10 天內支付尾款，隨即進入正式完稿階段。</p>
+    </div>
+    <div class="step">
+      <div class="step-num">06</div>
+      <div class="step-title">成品交付</div>
+      <p class="step-desc">完成製作並交付約定格式之最終成品。</p>
+    </div>
+  </div>
+
+  <div class="process-note reveal">
+    <p><strong>取消與違約：</strong>取消合作或逾期違約時，訂金不予退還，並視情況收取違約金。尚未開工之情況下退還 50% 訂金。</p>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing">
+  <div class="section-header reveal">
+    <span class="section-num">03</span>
+    <div class="section-line"></div>
+    <h2 class="section-title">參考 <em>定價</em></h2>
+  </div>
+
+  <div class="pricing-grid reveal">
+    <div class="price-card">
+      <div class="price-type">動態 Logo</div>
+      <div class="price-name">Logo Animation</div>
+      <div class="price-amount">NT$ 8,000+</div>
+      <div class="price-unit">起價／含 2 次修改</div>
+      <ul class="price-features">
+        <li>品牌識別動態化</li>
+        <li>PNG / 影片格式交付</li>
+        <li>工期約 5–10 工作天</li>
+      </ul>
+    </div>
+    <div class="price-card featured">
+      <div class="price-badge">熱門</div>
+      <div class="price-type">短片動效</div>
+      <div class="price-name">Motion Reel</div>
+      <div class="price-amount">NT$ 25,000+</div>
+      <div class="price-unit">起價／依秒數與複雜度調整</div>
+      <ul class="price-features">
+        <li>完整動效設計與製作</li>
+        <li>節奏與特效統籌</li>
+        <li>含音效對位調整</li>
+        <li>工期約 2–4 週</li>
+      </ul>
+    </div>
+    <div class="price-card">
+      <div class="price-type">角色動畫</div>
+      <div class="price-name">Character Motion</div>
+      <div class="price-amount">NT$ 18,000+</div>
+      <div class="price-unit">起價／依動作數量計</div>
+      <ul class="price-features">
+        <li>立繪角色動態演出</li>
+        <li>表情與動作設計</li>
+        <li>工期約 2–3 週</li>
+      </ul>
+    </div>
+    <div class="price-card">
+      <div class="price-type">全案統籌</div>
+      <div class="price-name">Full Production</div>
+      <div class="price-amount">洽談</div>
+      <div class="price-unit">依專案規模與需求報價</div>
+      <ul class="price-features">
+        <li>企劃・設計・動效一條龍</li>
+        <li>外包資源彈性配置</li>
+        <li>專屬製作時程規劃</li>
+      </ul>
+    </div>
+  </div>
+  <p class="pricing-note reveal">※ 以上為參考起價，實際報價依專案內容、複雜度、修改次數及交期而有所不同。加急製作另有附加費用。如有特殊需求，歡迎直接提出委託洽談。</p>
+</section>
+
+<!-- COMMISSION FORM -->
+<section id="commission">
+  <div class="section-header reveal">
+    <span class="section-num">04</span>
+    <div class="section-line"></div>
+    <h2 class="section-title">提出 <em>委託</em></h2>
+  </div>
+
+  <div class="form-layout">
+    <div class="form-info reveal">
+      <h3>開始一段<br>創作合作</h3>
+      <p>填寫以下表單，詳細描述您的委託需求、預算範圍與時間規劃。我們將在 2 個工作天內與您聯繫確認細節。</p>
+      <div class="contact-item">
+        <span class="contact-label">Email</span>
+        <span class="contact-value">studio@aurum.tw</span>
+      </div>
+      <div class="contact-item">
+        <span class="contact-label">社群聯繫</span>
+        <span class="contact-value">@aurum.studio</span>
+      </div>
+      <div class="contact-item">
+        <span class="contact-label">工作時間</span>
+        <span class="contact-value">週一至週五 10:00–19:00</span>
+      </div>
+    </div>
+
+    <div class="reveal">
+      <form class="commission-form" id="commissionForm" onsubmit="handleSubmit(event)">
+
+        <div class="field-group">
+          <label class="field-label" for="clientName">委託人姓名 / 稱呼</label>
+          <input class="field-input" id="clientName" type="text" placeholder="您希望我們如何稱呼您" required>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="contactEmail">聯絡 Email</label>
+          <input class="field-input" id="contactEmail" type="email" placeholder="your@email.com" required>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="projectType">委託類型</label>
+          <select class="field-input" id="projectType" required>
+            <option value="" disabled selected>請選擇委託類型</option>
+            <option value="logo">動態 Logo</option>
+            <option value="motion">短片動效 / Motion Reel</option>
+            <option value="character">角色動畫</option>
+            <option value="full">全案統籌</option>
+            <option value="other">其他（請於需求說明中描述）</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="projectDesc">委託需求說明</label>
+          <textarea class="field-input" id="projectDesc" rows="5" placeholder="請詳細描述您的委託內容、用途、風格偏好、參考素材連結，以及任何希望注意的細節..." required></textarea>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="budget">預算範圍</label>
+          <select class="field-input" id="budget">
+            <option value="" disabled selected>請選擇預算範圍</option>
+            <option value="8k-15k">NT$ 8,000 – 15,000</option>
+            <option value="15k-30k">NT$ 15,000 – 30,000</option>
+            <option value="30k-60k">NT$ 30,000 – 60,000</option>
+            <option value="60k+">NT$ 60,000 以上</option>
+            <option value="discuss">預算尚未確定，希望洽談</option>
+          </select>
+        </div>
+
+        <div class="field-row">
+          <div class="field-group">
+            <label class="field-label" for="deliveryDate">預計交付日期</label>
+            <input class="field-input" id="deliveryDate" type="date" required>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="referenceLinks">參考作品連結（選填）</label>
+            <input class="field-input" id="referenceLinks" type="url" placeholder="https://...">
+          </div>
+        </div>
+
+        <!-- Rush Toggle -->
+        <div class="toggle-group">
+          <div class="toggle-info">
+            <span class="toggle-title">加急製作</span>
+            <span class="toggle-desc">標準工期縮短 40% 以上，加收附加費用</span>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="rushToggle" onchange="toggleRush(this)">
+            <span class="toggle-track"></span>
+            <span class="toggle-thumb"></span>
+          </label>
+        </div>
+
+        <div class="rush-warning" id="rushWarning">
+          ⚠ 加急製作將依案件複雜度加收 30%–50% 附加費用，並以目前檔期排程為準。確認接案後於合約中載明。
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="extraNote">補充說明（選填）</label>
+          <textarea class="field-input" id="extraNote" rows="2" placeholder="其他希望補充的資訊..."></textarea>
+        </div>
+
+        <div class="submit-row">
+          <p class="submit-note">提交後我們將在 2 個工作天內以 Email 回覆，正式洽談細節。</p>
+          <button type="submit" class="submit-btn"><span>送出委託需求</span></button>
+        </div>
+      </form>
+
+      <div class="form-success" id="formSuccess">
+        <h3>已收到您的委託</h3>
+        <p>感謝您的信任，我們將在 2 個工作天內透過 Email 與您聯繫，確認合作細節。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">AURUM STUDIO</div>
+  <p class="footer-note">© 2025 Aurum Studio · 動效製作 · 版權所有</p>
+</footer>
+
+<script>
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('in'), i * 80);
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.08 });
+  reveals.forEach(el => observer.observe(el));
+
+  // Rush toggle
+  function toggleRush(el) {
+    document.getElementById('rushWarning').classList.toggle('visible', el.checked);
+  }
+
+  // Form submit
+  function handleSubmit(e) {
+    e.preventDefault();
+    document.getElementById('commissionForm').style.display = 'none';
+    document.getElementById('formSuccess').classList.add('visible');
+  }
+
+  // Set date min to today
+  const dateInput = document.getElementById('deliveryDate');
+  const today = new Date().toISOString().split('T')[0];
+  dateInput.min = today;
+</script>
+</body>
+</html>
